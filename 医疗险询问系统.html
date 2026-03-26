@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>医疗险 · 责任点菜系统</title>
+    <style>
+        :root {
+            --primary: #2c7a4d;
+            --primary-light: #4cae6c;
+            --primary-bg: #eef7e9;
+            --accent: #2c6e2c;
+            --accent-bg: #e0f2e0;
+            --warning: #cb6e2e;
+            --warning-bg: #fff3e5;
+            --text-dark: #1c3e2a;
+            --text-mid: #3d6b47;
+            --text-light: #6f9e7a;
+            --border: #c8e0cf;
+            --bg-page: #f2f7f0;
+            --bg-card: #ffffff;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-card: 0 2px 12px rgba(40,100,40,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-page);
+            color: var(--text-dark);
+            padding-bottom: 80px;
+            font-size: 15px;
+        }
+
+        /* ===== 顶部横幅 ===== */
+        .top-banner {
+            background: linear-gradient(135deg, #1d5a3c 0%, #2c7a4d 50%, #4cae6c 100%);
+            padding: 20px 16px 18px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .top-banner h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .top-banner .subtitle {
+            color: rgba(255,255,255,0.82);
+            font-size: 0.75rem;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .badge {
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.28);
+            color: rgba(255,255,255,0.9);
+            font-size: 0.68rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        /* ===== 保费浮动栏 ===== */
+        .premium-bar {
+            background: linear-gradient(90deg, #1d5a3c, #2c7a4d);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .premium-bar .label { font-size: 0.75rem; color: rgba(255,255,255,0.7); }
+        .premium-bar .amount {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+        .premium-bar .unit { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-left: 3px; }
+        .btn-view-plan {
+            background: #fff;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        /* ===== 健康警告条 ===== */
+        .health-bar {
+            padding: 7px 16px;
+            font-size: 0.72rem;
+            background: var(--primary-bg);
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+        }
+        .health-bar.warn { background: #fff3e5; color: #9a4a10; }
+
+        /* ===== 内容区 ===== */
+        .container { padding: 12px 12px 20px; }
+
+        /* ===== 卡片 ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 13px 15px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: linear-gradient(90deg, #f4fdf0, #fafffb);
+            border-bottom: 1.5px solid #cae5cf;
+            color: var(--text-dark);
+        }
+        .card-title .title-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .card-body { padding: 14px 15px; }
+
+        /* ===== 表单行 ===== */
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .form-row:last-child { margin-bottom: 0; }
+        .form-row > .row-label {
+            font-weight: 600;
+            color: var(--text-mid);
+            font-size: 0.85rem;
+            width: 56px;
+            flex-shrink: 0;
+        }
+
+        input[type="text"], input[type="number"], select, textarea {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            background: #fafcff;
+            outline: none;
+            color: var(--text-dark);
+            font-family: inherit;
+            min-width: 0;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="text"]:focus, input[type="number"]:focus,
+        select:focus, textarea:focus {
+            border-color: var(--primary-light);
+            background: #fff;
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238899ab' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px;
+        }
+        textarea { width: 100%; resize: vertical; min-height: 34px; margin-top: 6px; }
+        input[type="number"] { max-width: 110px; }
+
+        /* ===== 单选按钮组 ===== */
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            flex: 1;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            padding: 7px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 30px;
+            cursor: pointer;
+            color: var(--text-mid);
+            background: #f8fafc;
+            font-weight: normal;
+            transition: all 0.15s;
+        }
+        .radio-group label:has(input:checked) {
+            border-color: var(--primary);
+            background: var(--primary-bg);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .radio-group input[type="radio"] { display: none; }
+
+        /* ===== 健康问卷区 ===== */
+        .health-section {
+            background: #f6fcf3;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            border: 1px solid #cfe5cf;
+        }
+        .health-q { margin-bottom: 14px; }
+        .health-q:last-child { margin-bottom: 0; }
+        .health-q .q-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        .health-tip {
+            margin-top: 10px;
+            padding: 8px 11px;
+            background: #f5fcef;
+            border-radius: 7px;
+            border: 1px solid #d8e8d0;
+            font-size: 0.73rem;
+            color: #3f784c;
+        }
+
+        /* ===== 分节标题 ===== */
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-light);
+            padding: 4px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .section-label::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        /* ===== 选项行 ===== */
+        .option-item {
+            padding: 11px 0;
+            border-bottom: 1px solid #e8f0e8;
+        }
+        .option-item:last-child { border-bottom: none; }
+        .option-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .option-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .option-label .note {
+            font-size: 0.68rem;
+            font-weight: 400;
+            color: var(--text-light);
+        }
+        .option-control {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex: 1;
+            min-width: 160px;
+            justify-content: flex-end;
+        }
+        .price-badge {
+            background: var(--primary-bg);
+            padding: 2px 9px;
+            border-radius: 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            border: 1px solid #c0e0c0;
+            flex-shrink: 0;
+        }
+
+        /* ===== 门诊子选项 ===== */
+        .outpatient-sub {
+            margin-top: 10px;
+            padding: 12px 13px;
+            background: #f8fdf5;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+        .outpatient-sub.disabled { opacity: 0.4; pointer-events: none; }
+        .sub-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+            flex-wrap: wrap;
+        }
+        .sub-row:last-child { margin-bottom: 0; }
+        .sub-row > .sub-label {
+            font-size: 0.8rem;
+            color: var(--text-mid);
+            width: 62px;
+            flex-shrink: 0;
+        }
+
+        /* ===== 多选框组 ===== */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 8px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            padding: 7px 11px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            color: var(--text-mid);
+            background: #f8fafc;
+        }
+        .checkbox-group label:has(input:checked) {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .checkbox-group input[type="checkbox"] { display: none; }
+
+        /* ===== 药品行 ===== */
+        .drug-item {
+            margin-bottom: 10px;
+        }
+        .drug-item:last-child { margin-bottom: 0; }
+        .drug-item .drug-label {
+            font-size: 0.8rem;
+            color: var(--text-mid);
+            margin-bottom: 5px;
+        }
+        .drug-item .drug-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* ===== 底部固定栏 ===== */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+            z-index: 200;
+        }
+        .btn-reset-bottom {
+            background: #f2f7f0;
+            border: 1.5px solid var(--border);
+            color: var(--text-mid);
+            font-size: 0.82rem;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+        }
+        .btn-view-bottom {
+            flex: 1;
+            background: linear-gradient(135deg, #2c7a4d, #4cae6c);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 11px 0;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
+            display: none;
+            align-items: flex-end;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-sheet {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #1d5a3c, #2c7a4d);
+            padding: 16px;
+            flex-shrink: 0;
+        }
+        .modal-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .modal-title { font-size: 0.95rem; font-weight: 700; color: white; }
+        .modal-title .sub { font-size: 0.7rem; opacity: 0.7; font-weight: 400; display: block; margin-top: 2px; }
+        .btn-close-modal {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 0.78rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .modal-premium-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .modal-premium-label { font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+        .modal-premium-amount { font-size: 2rem; font-weight: 900; color: white; }
+        .modal-premium-unit { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+        .modal-health-bar {
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+        .modal-health-bar.good { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); }
+        .modal-health-bar.warn { background: rgba(255,160,50,0.25); color: #ffd080; }
+        .modal-body { overflow-y: auto; flex: 1; padding: 6px 0; }
+        .plan-item { padding: 10px 16px; border-bottom: 1px solid #f0f5ed; }
+        .plan-item:last-child { border-bottom: none; }
+        .plan-item-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 3px;
+        }
+        .plan-item-desc {
+            font-size: 0.78rem;
+            color: var(--text-mid);
+            line-height: 1.6;
+        }
+        .modal-actions {
+            padding: 10px 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .btn-copy-plan {
+            flex: 1;
+            background: linear-gradient(135deg, #2c7a4d, #4cae6c);
+            color: white;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-share-tip {
+            flex: 1;
+            background: #f2f7f0;
+            color: var(--text-mid);
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* ===== 复制成功提示 ===== */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.78);
+            color: white;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            z-index: 999;
+            display: none;
+            white-space: nowrap;
+        }
+        .toast.show { display: block; }
+
+        /* ===== 底部说明 ===== */
+        .page-footer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--text-light);
+            padding: 12px 16px 4px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部横幅 -->
+<div class="top-banner">
+    <h1>🏥 医疗险 · 责任点菜系统</h1>
+    <p class="subtitle">填写信息 · 自由选配保障责任 · 实时估算保费</p>
+    <div class="badge-row">
+        <span class="badge">✔ 多选医疗机构</span>
+        <span class="badge">✔ 实时保费估算</span>
+        <span class="badge">✔ 一键复制方案</span>
+    </div>
+</div>
+
+<!-- 保费悬浮条 -->
+<div class="premium-bar">
+    <div>
+        <div class="label">预估年保费</div>
+        <span class="amount" id="topPremium">¥0</span>
+        <span class="unit">元</span>
+    </div>
+    <button class="btn-view-plan" onclick="openModal()">📋 查看方案</button>
+</div>
+
+<!-- 健康状态条 -->
+<div class="health-bar good" id="topHealthBar">✔ 健康评分良好，标准费率</div>
+
+<!-- 内容区 -->
+<div class="container">
+
+    <!-- 一、基础信息 -->
+    <div class="card">
+        <div class="card-title">
+            <div class="title-icon">📋</div>一、基础信息
+        </div>
+        <div class="card-body">
+            <div class="form-row">
+                <span class="row-label">姓名</span>
+                <input type="text" id="name" placeholder="请填写真实姓名">
+            </div>
+            <div class="form-row">
+                <span class="row-label">年龄</span>
+                <input type="number" id="age" placeholder="岁" value="30">
+            </div>
+            <div class="form-row">
+                <span class="row-label">性别</span>
+                <div class="radio-group">
+                    <label><input type="radio" name="gender" value="男" checked> 男</label>
+                    <label><input type="radio" name="gender" value="女"> 女</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 二、健康情况 -->
+    <div class="card">
+        <div class="card-title">
+            <div class="title-icon">🩺</div>二、健康情况
+        </div>
+        <div class="card-body">
+            <div class="health-section">
+                <div class="health-q">
+                    <span class="q-label">1. 过去 5 年是否有住院史？</span>
+                    <div class="radio-group">
+                        <label><input type="radio" name="hospitalHistory" value="无" checked> 无</label>
+                        <label><input type="radio" name="hospitalHistory" value="有"> 有（请说明）</label>
+                    </div>
+                    <textarea id="hospitalDetail" rows="1" placeholder="如有住院史，填写原因/时间…"></textarea>
+                </div>
+                <div class="health-q">
+                    <span class="q-label">2. 过去 2 年是否有体检异常？</span>
+                    <div class="radio-group">
+                        <label><input type="radio" name="checkupHistory" value="无" checked> 无</label>
+                        <label><input type="radio" name="checkupHistory" value="有"> 有（异常项）</label>
+                    </div>
+                    <textarea id="checkupDetail" rows="1" placeholder="如有异常，请描述异常指标…"></textarea>
+                </div>
+                <div class="health-q">
+                    <span class="q-label">3. 过去门诊确诊的疾病</span>
+                    <textarea id="outpatientDisease" rows="1" placeholder="例如：高血压、糖尿病、甲状腺结节等"></textarea>
+                </div>
+                <div class="health-q" id="genderSpecificQuestion"></div>
+            </div>
+            <div class="health-tip">⚠️ 健康告知将影响费率系数，请如实填写</div>
+        </div>
+    </div>
+
+    <!-- 三、责任选择 -->
+    <div class="card">
+        <div class="card-title">
+            <div class="title-icon">✨</div>三、医疗险责任选择
+        </div>
+        <div class="card-body">
+
+            <div class="section-label">必选责任</div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">🏥 住院责任</span>
+                    <div class="option-control">
+                        <select id="inpatientCover" style="max-width:160px;">
+                            <option value="base" data-price="0">报销比例 100%</option>
+                            <option value="other" data-price="-80">报销比例 80%</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">💵 住院免赔额</span>
+                    <div class="option-control">
+                        <select id="deductible">
+                            <option value="0" data-price="280">0 免赔额</option>
+                            <option value="10000" data-price="0" selected>1 万免赔</option>
+                        </select>
+                        <span class="price-badge" id="deductPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-label" style="margin-top:14px;">可选责任</div>
+
+            <!-- 门诊附加 -->
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">🏥 门诊附加</span>
+                    <div class="option-control">
+                        <select id="outpatientSwitch">
+                            <option value="no" data-price="0" selected>不附加</option>
+                            <option value="yes" data-price="0">附加门诊</option>
+                        </select>
+                        <span class="price-badge" id="outpatientBasePrice">+¥0</span>
+                    </div>
+                </div>
+                <div class="outpatient-sub disabled" id="outpatientDetail">
+                    <div class="sub-row">
+                        <span class="sub-label">报销比例：</span>
+                        <select id="outpatientRatio" style="flex:1;">
+                            <option value="100" data-price="0">100%</option>
+                            <option value="80" data-price="-80">80%</option>
+                            <option value="60" data-price="-150">60%</option>
+                        </select>
+                        <span class="price-badge" id="ratioPrice">+¥0</span>
+                    </div>
+                    <div class="sub-row">
+                        <span class="sub-label">免赔额：</span>
+                        <select id="outpatientDeduct" style="flex:1;">
+                            <option value="0" data-price="0">0 元/次</option>
+                            <option value="100" data-price="-40">100 元/次</option>
+                            <option value="200" data-price="-70">200 元/次</option>
+                        </select>
+                        <span class="price-badge" id="deductOutPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">💰 费用类型</span>
+                    <div class="option-control">
+                        <select id="costType">
+                            <option value="only_in" data-price="0" selected>仅医保内</option>
+                            <option value="in_out" data-price="180">医保内+外</option>
+                        </select>
+                        <span class="price-badge" id="costPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 医疗机构范围 -->
+            <div class="option-item">
+                <div class="option-label" style="margin-bottom:6px;">
+                    🏢 医疗机构范围
+                    <span class="note">（可多选，取最高档价差）</span>
+                </div>
+                <div class="checkbox-group" id="hospitalCheckboxGroup">
+                    <label><input type="checkbox" value="public" data-price="0"> 二级以上医保定点普通部</label>
+                    <label><input type="checkbox" value="special" data-price="380"> 特需/VIP/国际部</label>
+                    <label><input type="checkbox" value="private_normal" data-price="620"> 普通私立（卓正/美中宜和等）</label>
+                    <label><input type="checkbox" value="private_expensive" data-price="1200"> 昂贵私立（和睦家等）</label>
+                </div>
+                <div style="text-align:right; margin-top:7px;">
+                    <span class="price-badge" id="hospitalPrice">+¥0</span>
+                </div>
+            </div>
+
+            <!-- 特定药品责任 -->
+            <div class="option-item">
+                <div class="option-label" style="margin-bottom:10px;">💊 特定药品责任</div>
+                <div class="drug-item">
+                    <div class="drug-label">住院期间院外购药：</div>
+                    <div class="drug-row">
+                        <select id="drugOutpatient" style="flex:1;">
+                            <option value="none" data-price="0" selected>不涵盖</option>
+                            <option value="list" data-price="120">涵盖（有清单）</option>
+                            <option value="nolist" data-price="240">涵盖（无清单）</option>
+                        </select>
+                        <span class="price-badge" id="drugOutPrice">+¥0</span>
+                    </div>
+                </div>
+                <div class="drug-item">
+                    <div class="drug-label">住院期间院外器械：</div>
+                    <div class="drug-row">
+                        <select id="deviceOut" style="flex:1;">
+                            <option value="none" data-price="0" selected>不涵盖</option>
+                            <option value="list" data-price="90">涵盖（有清单）</option>
+                            <option value="nolist" data-price="200">涵盖（无清单）</option>
+                        </select>
+                        <span class="price-badge" id="devicePrice">+¥0</span>
+                    </div>
+                </div>
+                <div class="drug-item">
+                    <div class="drug-label">重大疾病院外特药：</div>
+                    <div class="drug-row">
+                        <select id="criticalDrug" style="flex:1;">
+                            <option value="none" data-price="0" selected>不涵盖</option>
+                            <option value="list" data-price="180">涵盖（有清单）</option>
+                            <option value="nolist" data-price="360">涵盖（无清单）</option>
+                        </select>
+                        <span class="price-badge" id="criticalDrugPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">📄 健康告知</span>
+                    <div class="option-control">
+                        <select id="healthType">
+                            <option value="standard" data-price="0" selected>常规健康问卷</option>
+                            <option value="simple" data-price="50">简易健康问卷</option>
+                            <option value="none" data-price="120">无健康问卷（宽松）</option>
+                        </select>
+                        <span class="price-badge" id="healthTypePrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">💎 结算方式</span>
+                    <div class="option-control">
+                        <select id="settlement">
+                            <option value="after" data-price="0" selected>事后报销</option>
+                            <option value="direct" data-price="480">直付（高端医疗）</option>
+                        </select>
+                        <span class="price-badge" id="settlementPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">🌍 海外就医</span>
+                    <div class="option-control">
+                        <select id="overseas">
+                            <option value="none" data-price="0" selected>不涵盖</option>
+                            <option value="cover" data-price="560">涵盖海外就医</option>
+                        </select>
+                        <span class="price-badge" id="overseasPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">🎯 保障范围</span>
+                    <div class="option-control">
+                        <select id="coverageScope">
+                            <option value="general" data-price="0" selected>一般医疗（含重疾）</option>
+                            <option value="cancer" data-price="-200">单纯防癌医疗险</option>
+                        </select>
+                        <span class="price-badge" id="scopePrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-item">
+                <div class="option-row">
+                    <span class="option-label">🔄 续保条款</span>
+                    <div class="option-control">
+                        <select id="renewal">
+                            <option value="1year" data-price="0" selected>1 年期</option>
+                            <option value="guarantee_mid" data-price="250">保证续保（6/10/20 年）</option>
+                            <option value="lifetime" data-price="500">终身保证续保（防癌）</option>
+                        </select>
+                        <span class="price-badge" id="renewalPrice">+¥0</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="page-footer">✔ 本系统仅作需求确认参考，最终方案以正式投保为准</div>
+</div>
+
+<!-- 底部固定操作栏 -->
+<div class="bottom-bar">
+    <button class="btn-reset-bottom" onclick="resetAll()">↺ 重置</button>
+    <button class="btn-view-bottom" onclick="openModal()">📋 查看 · 分享方案</button>
+</div>
+
+<!-- 方案弹窗 -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+    <div class="modal-sheet">
+        <div class="modal-header">
+            <div class="modal-header-top">
+                <div class="modal-title">
+                    <span id="modalTitle">医疗险需求确认表</span>
+                    <span class="sub">实时更新 · 复制文字后可粘贴发送</span>
+                </div>
+                <button class="btn-close-modal" onclick="closeModal()">✕ 关闭</button>
+            </div>
+            <div class="modal-premium-row">
+                <span class="modal-premium-label">预估年保费</span>
+                <span class="modal-premium-amount" id="modalPremium">¥0</span>
+                <span class="modal-premium-unit">元</span>
+            </div>
+            <div class="modal-health-bar good" id="modalHealthBar"></div>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-actions">
+            <button class="btn-share-tip" onclick="showShareTip()">💡 如何分享</button>
+            <button class="btn-copy-plan" onclick="copyPlan()">📋 复制方案文字</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast 提示 -->
+<div class="toast" id="toast"></div>
+
+<script>
+    const BASE_GENERAL = 1000;
+    const BASE_CANCER  = 800;
+
+    function getSelectedPrice(id) {
+        const sel = document.getElementById(id);
+        if (!sel) return 0;
+        const opt = sel.options[sel.selectedIndex];
+        return parseInt(opt.getAttribute('data-price') || '0');
+    }
+
+    function getOutpatientTotalPrice() {
+        if (document.getElementById('outpatientSwitch').value !== 'yes') return 0;
+        return 400 + getSelectedPrice('outpatientRatio') + getSelectedPrice('outpatientDeduct');
+    }
+
+    function getHospitalPrice() {
+        let max = 0;
+        document.querySelectorAll('#hospitalCheckboxGroup input:checked').forEach(cb => {
+            const p = parseInt(cb.getAttribute('data-price') || '0');
+            if (p > max) max = p;
+        });
+        return max;
+    }
+
+    function getHealthCoefficient() {
+        let c = 1.0;
+        if (document.querySelector('input[name="hospitalHistory"]:checked')?.value === '有') c += 0.2;
+        if (document.querySelector('input[name="checkupHistory"]:checked')?.value === '有') c += 0.1;
+        if (document.getElementById('outpatientDisease').value.trim()) c += 0.15;
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        const specific = gender === '女'
+            ? document.getElementById('femaleSpecific')?.value
+            : document.getElementById('maleSpecific')?.value;
+        if (specific?.trim()) c += 0.1;
+        return Math.min(c, 1.8);
+    }
+
+    function calculateTotal() {
+        const scope = document.getElementById('coverageScope').value;
+        let base = scope === 'general' ? BASE_GENERAL : BASE_CANCER;
+        let addon = 0;
+        addon += getSelectedPrice('deductible');
+        addon += getSelectedPrice('costType');
+        addon += getHospitalPrice();
+        addon += getSelectedPrice('drugOutpatient');
+        addon += getSelectedPrice('deviceOut');
+        addon += getSelectedPrice('criticalDrug');
+        addon += getSelectedPrice('healthType');
+        addon += getSelectedPrice('settlement');
+        addon += getSelectedPrice('overseas');
+        addon += getSelectedPrice('renewal');
+        if (document.getElementById('inpatientCover').value === 'other') addon -= 80;
+        addon += getOutpatientTotalPrice();
+        return Math.max(0, Math.round((base + addon) * getHealthCoefficient()));
+    }
+
+    function updatePriceLabels() {
+        const map = [
+            {id:'deductible', spanId:'deductPrice'},
+            {id:'costType', spanId:'costPrice'},
+            {id:'drugOutpatient', spanId:'drugOutPrice'},
+            {id:'deviceOut', spanId:'devicePrice'},
+            {id:'criticalDrug', spanId:'criticalDrugPrice'},
+            {id:'healthType', spanId:'healthTypePrice'},
+            {id:'settlement', spanId:'settlementPrice'},
+            {id:'overseas', spanId:'overseasPrice'},
+            {id:'coverageScope', spanId:'scopePrice'},
+            {id:'renewal', spanId:'renewalPrice'},
+        ];
+        map.forEach(m => {
+            const span = document.getElementById(m.spanId);
+            if (!span) return;
+            const p = getSelectedPrice(m.id);
+            span.innerText = `${p >= 0 ? '+' : ''}¥${Math.abs(p)}`;
+        });
+        document.getElementById('hospitalPrice').innerText = `+¥${getHospitalPrice()}`;
+        // 门诊
+        const isOn = document.getElementById('outpatientSwitch').value === 'yes';
+        document.getElementById('outpatientBasePrice').innerText = isOn ? '+¥400' : '+¥0';
+        const rp = getSelectedPrice('outpatientRatio');
+        const dp = getSelectedPrice('outpatientDeduct');
+        document.getElementById('ratioPrice').innerText = isOn ? `${rp >= 0 ? '+' : ''}¥${Math.abs(rp)}` : '+¥0';
+        document.getElementById('deductOutPrice').innerText = isOn ? `${dp >= 0 ? '+' : ''}¥${Math.abs(dp)}` : '+¥0';
+    }
+
+    function toggleOutpatientFields() {
+        const isOn = document.getElementById('outpatientSwitch').value === 'yes';
+        const sub = document.getElementById('outpatientDetail');
+        sub.classList.toggle('disabled', !isOn);
+        document.getElementById('outpatientRatio').disabled = !isOn;
+        document.getElementById('outpatientDeduct').disabled = !isOn;
+        updatePriceLabels();
+    }
+
+    function renderGenderSpecific() {
+        const container = document.getElementById('genderSpecificQuestion');
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        if (gender === '女') {
+            container.innerHTML = `<span class="q-label">4. 女性结节/囊肿/肿块/包块情况：</span>
+                <textarea id="femaleSpecific" rows="1" placeholder="例如：乳腺结节、甲状腺结节、卵巢囊肿等"></textarea>`;
+        } else {
+            container.innerHTML = `<span class="q-label">4. 是否有结节、囊肿、脂肪肝、血脂高、尿酸高、痛风、肺结节等：</span>
+                <textarea id="maleSpecific" rows="1" placeholder="请填写异常项"></textarea>`;
+        }
+        container.querySelector('textarea')?.addEventListener('input', updateAll);
+    }
+
+    function updatePremiumBar() {
+        const total = calculateTotal();
+        const coeff = getHealthCoefficient();
+        document.getElementById('topPremium').innerText = `¥${total.toLocaleString()}`;
+        const healthBar = document.getElementById('topHealthBar');
+        if (coeff > 1.05) {
+            healthBar.className = 'health-bar warn';
+            healthBar.innerText = `⚠️ 健康告知有异常，费率系数 ${coeff.toFixed(2)}，保费上浮`;
+        } else {
+            healthBar.className = 'health-bar good';
+            healthBar.innerText = `✔ 健康评分良好，标准费率（系数 ${coeff.toFixed(2)}）`;
+        }
+        // 同步弹窗
+        document.getElementById('modalPremium').innerText = `¥${total.toLocaleString()}`;
+        const mhb = document.getElementById('modalHealthBar');
+        if (coeff > 1.05) {
+            mhb.className = 'modal-health-bar warn';
+            mhb.innerText = `⚠️ 健康有异常，系数 ${coeff.toFixed(2)}，保费相应上浮`;
+        } else {
+            mhb.className = 'modal-health-bar good';
+            mhb.innerText = `✔ 健康良好，标准费率（系数 ${coeff.toFixed(2)}）`;
+        }
+    }
+
+    function updateModalTitle() {
+        const name = document.getElementById('name').value.trim();
+        const surname = name ? name.charAt(0) : '客户';
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        const word = gender === '男' ? '先生' : '女士';
+        document.getElementById('modalTitle').innerText = `${surname}${word} 医疗险需求确认表`;
+    }
+
+    function renderModalBody() {
+        const name = document.getElementById('name').value || '未填写';
+        const age = document.getElementById('age').value;
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        const hospitalHistory = document.querySelector('input[name="hospitalHistory"]:checked')?.value;
+        const hospitalDetail = document.getElementById('hospitalDetail').value;
+        const checkupHistory = document.querySelector('input[name="checkupHistory"]:checked')?.value;
+        const checkupDetail = document.getElementById('checkupDetail').value;
+        const outpatientDisease = document.getElementById('outpatientDisease').value;
+        let specificText = '';
+        if (gender === '女') {
+            const v = document.getElementById('femaleSpecific')?.value || '';
+            if (v) specificText = `女性结节/囊肿等：${v}`;
+        } else {
+            const v = document.getElementById('maleSpecific')?.value || '';
+            if (v) specificText = `结节/囊肿/异常：${v}`;
+        }
+
+        function getSelText(id) {
+            const el = document.getElementById(id);
+            return el?.options[el.selectedIndex]?.text || '';
+        }
+
+        const outSw = document.getElementById('outpatientSwitch').value;
+        const outText = outSw === 'yes'
+            ? `已附加，报销 ${getSelText('outpatientRatio')}，免赔额 ${getSelText('outpatientDeduct')}/次`
+            : '不附加';
+
+        const selectedHospitals = [];
+        document.querySelectorAll('#hospitalCheckboxGroup input:checked').forEach(cb => {
+            selectedHospitals.push(cb.parentElement.innerText.trim());
+        });
+        const hospitalDisplay = selectedHospitals.length ? selectedHospitals.join('、') : '未选（默认仅普通部）';
+
+        const items = [
+            { icon: '👤', name: '客户信息', desc: `姓名：${name} | 年龄：${age}岁 | 性别：${gender}` },
+            { icon: '🩺', name: '健康情况', desc: `住院史：${hospitalHistory}${hospitalDetail ? '（' + hospitalDetail + '）' : ''}\n体检异常：${checkupHistory}${checkupDetail ? '（' + checkupDetail + '）' : ''}\n门诊疾病：${outpatientDisease || '无'}${specificText ? '\n' + specificText : ''}` },
+            { icon: '🏥', name: '住院责任', desc: `${getSelText('inpatientCover')}，免赔额：${getSelText('deductible')}` },
+            { icon: '🏥', name: '门诊附加', desc: outText },
+            { icon: '💰', name: '报销范围', desc: getSelText('costType') },
+            { icon: '🏢', name: '医疗机构范围', desc: hospitalDisplay },
+            { icon: '💊', name: '特定药品责任', desc: `院外购药：${getSelText('drugOutpatient')}\n院外器械：${getSelText('deviceOut')}\n重疾特药：${getSelText('criticalDrug')}` },
+            { icon: '📄', name: '健康告知问卷', desc: getSelText('healthType') },
+            { icon: '💎', name: '结算/海外', desc: `结算：${getSelText('settlement')} | 海外就医：${getSelText('overseas')}` },
+            { icon: '🎯', name: '保障范围', desc: getSelText('coverageScope') },
+            { icon: '🔄', name: '续保条款', desc: getSelText('renewal') },
+        ];
+
+        const body = document.getElementById('modalBody');
+        body.innerHTML = items.map(item => `
+            <div class="plan-item">
+                <div class="plan-item-name">${item.icon} ${item.name}</div>
+                <div class="plan-item-desc">${item.desc.replace(/\n/g, '<br>')}</div>
+            </div>
+        `).join('');
+    }
+
+    function updateAll() {
+        updatePriceLabels();
+        updatePremiumBar();
+        updateModalTitle();
+        renderModalBody();
+    }
+
+    function openModal() {
+        document.getElementById('modalOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function handleOverlayClick(e) {
+        if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    function buildPlanText() {
+        const name = document.getElementById('name').value || '未填写';
+        const age = document.getElementById('age').value;
+        const gender = document.querySelector('input[name="gender"]:checked')?.value;
+        const total = calculateTotal();
+        const coeff = getHealthCoefficient();
+
+        function getSelText(id) {
+            const el = document.getElementById(id);
+            return el?.options[el.selectedIndex]?.text || '';
+        }
+
+        const hospitalHistory = document.querySelector('input[name="hospitalHistory"]:checked')?.value;
+        const hospitalDetail = document.getElementById('hospitalDetail').value;
+        const checkupHistory = document.querySelector('input[name="checkupHistory"]:checked')?.value;
+        const checkupDetail = document.getElementById('checkupDetail').value;
+        const outpatientDisease = document.getElementById('outpatientDisease').value;
+
+        let specificText = '';
+        if (gender === '女') {
+            const v = document.getElementById('femaleSpecific')?.value || '';
+            if (v) specificText = `女性结节/囊肿等：${v}`;
+        } else {
+            const v = document.getElementById('maleSpecific')?.value || '';
+            if (v) specificText = `结节/囊肿/异常：${v}`;
+        }
+
+        const selectedHospitals = [];
+        document.querySelectorAll('#hospitalCheckboxGroup input:checked').forEach(cb => {
+            selectedHospitals.push(cb.parentElement.innerText.trim());
+        });
+        const hospitalDisplay = selectedHospitals.length ? selectedHospitals.join('、') : '未选（默认仅普通部）';
+
+        const outSw = document.getElementById('outpatientSwitch').value;
+        const outText = outSw === 'yes'
+            ? `已附加，报销 ${getSelText('outpatientRatio')}，免赔额 ${getSelText('outpatientDeduct')}/次`
+            : '不附加';
+
+        const surname = name !== '未填写' ? name.charAt(0) : '客户';
+        const word = gender === '男' ? '先生' : '女士';
+
+        return `【${surname}${word} 医疗险需求确认表】
+预估年保费：¥${total.toLocaleString()} 元
+健康系数：${coeff.toFixed(2)}
+
+——客户信息——
+姓名：${name}  年龄：${age}岁  性别：${gender}
+
+——健康情况——
+住院史：${hospitalHistory}${hospitalDetail ? '（' + hospitalDetail + '）' : ''}
+体检异常：${checkupHistory}${checkupDetail ? '（' + checkupDetail + '）' : ''}
+门诊疾病：${outpatientDisease || '无'}${specificText ? '\n' + specificText : ''}
+
+——责任方案——
+住院责任：${getSelText('inpatientCover')}，免赔额：${getSelText('deductible')}
+门诊附加：${outText}
+报销范围：${getSelText('costType')}
+医疗机构：${hospitalDisplay}
+院外购药：${getSelText('drugOutpatient')}
+院外器械：${getSelText('deviceOut')}
+重疾特药：${getSelText('criticalDrug')}
+健康告知：${getSelText('healthType')}
+结算方式：${getSelText('settlement')}
+海外就医：${getSelText('overseas')}
+保障范围：${getSelText('coverageScope')}
+续保条款：${getSelText('renewal')}
+
+*本表仅供需求确认参考，最终方案以正式投保为准`;
+    }
+
+    function copyPlan() {
+        const text = buildPlanText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('✅ 方案已复制，可粘贴发送给客户')).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try {
+            document.execCommand('copy');
+            showToast('✅ 方案已复制，可粘贴发送给客户');
+        } catch(e) {
+            showToast('⚠️ 请长按文字手动复制');
+        }
+        document.body.removeChild(ta);
+    }
+
+    function showShareTip() {
+        showToast('💡 复制文字后，可直接粘贴到微信对话框发送给客户');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function resetAll() {
+        ['inpatientCover','deductible','outpatientSwitch','outpatientRatio','outpatientDeduct',
+         'costType','drugOutpatient','deviceOut','criticalDrug','healthType',
+         'settlement','overseas','coverageScope','renewal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.selectedIndex = [...el.options].findIndex(o => o.defaultSelected) >= 0
+                ? [...el.options].findIndex(o => o.defaultSelected) : 0;
+        });
+        document.querySelectorAll('#hospitalCheckboxGroup input').forEach(cb => cb.checked = false);
+        document.querySelector('input[name="hospitalHistory"][value="无"]').checked = true;
+        document.querySelector('input[name="checkupHistory"][value="无"]').checked = true;
+        ['hospitalDetail','checkupDetail','outpatientDisease'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        renderGenderSpecific();
+        toggleOutpatientFields();
+        updateAll();
+        showToast('✅ 已重置所有选项');
+    }
+
+    function bindEvents() {
+        ['inpatientCover','deductible','costType','drugOutpatient','deviceOut','criticalDrug',
+         'healthType','settlement','overseas','coverageScope','renewal',
+         'outpatientSwitch','outpatientRatio','outpatientDeduct'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                if (id === 'outpatientSwitch') toggleOutpatientFields();
+                updateAll();
+            });
+        });
+        document.querySelectorAll('#hospitalCheckboxGroup input').forEach(cb => {
+            cb.addEventListener('change', updateAll);
+        });
+        document.querySelectorAll('input[name="hospitalHistory"], input[name="checkupHistory"]').forEach(r => {
+            r.addEventListener('change', updateAll);
+        });
+        ['hospitalDetail','checkupDetail','outpatientDisease','name','age'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateAll);
+        });
+        document.querySelectorAll('input[name="gender"]').forEach(r => {
+            r.addEventListener('change', () => { renderGenderSpecific(); updateAll(); });
+        });
+    }
+
+    function init() {
+        renderGenderSpecific();
+        toggleOutpatientFields();
+        updateAll();
+        bindEvents();
+    }
+    init();
+</script>
+</body>
+</html>
